@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notium</title>
+
+  <!-- CodeMirror 5 core -->
+  <link rel="stylesheet" href="../node_modules/codemirror/lib/codemirror.css">
+  <link rel="stylesheet" href="../node_modules/codemirror/addon/fold/foldgutter.css">
+  <link rel="stylesheet" href="../node_modules/codemirror/addon/dialog/dialog.css">
+  <link rel="stylesheet" href="../node_modules/codemirror/addon/hint/show-hint.css">
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ── Notifications ──────────────────────────────────────── -->
+  <div id="notifications"></div>
+
+  <!-- ── Command Palette ───────────────────────────────────── -->
+  <div id="palette-overlay" class="overlay hidden">
+    <div id="palette">
+      <input id="palette-input" type="text" placeholder="Type a command…" autocomplete="off" spellcheck="false">
+      <ul id="palette-list"></ul>
+    </div>
+  </div>
+
+  <!-- ── Settings Modal ────────────────────────────────────── -->
+  <div id="settings-overlay" class="overlay hidden">
+    <div id="settings-modal">
+      <header class="modal-header">
+        <span>Settings</span>
+        <button class="modal-close" id="settings-close">✕</button>
+      </header>
+      <div class="modal-body">
+        <nav id="settings-nav">
+          <button class="snav active" data-section="general">General</button>
+          <button class="snav" data-section="appearance">Appearance</button>
+          <button class="snav" data-section="editor">Editor</button>
+          <button class="snav" data-section="themes">Themes</button>
+          <div class="snav-divider"></div>
+          <button class="snav snav-experimental" data-section="experimental">⚗ Experimental</button>
+        </nav>
+        <div id="settings-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── About Modal ───────────────────────────────────────── -->
+  <div id="about-overlay" class="overlay hidden">
+    <div id="about-modal">
+      <header class="modal-header">
+        <span>About Notium</span>
+        <button class="modal-close" id="about-close">✕</button>
+      </header>
+      <div class="about-body">
+        <div class="about-logo">N</div>
+        <h2>Notium</h2>
+        <p class="about-version">Version 1.0.0</p>
+        <p class="about-desc">A modern, lightweight text editor powered by Electron and CodeMirror 5.</p>
+        <div class="about-links">
+          <button onclick="window.api.showError({title:'Notium',message:'Built with ❤ using Electron + CodeMirror 5'})">Credits</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Goto Line Dialog ──────────────────────────────────── -->
+  <div id="goto-overlay" class="overlay hidden">
+    <div id="goto-modal">
+      <header class="modal-header">
+        <span>Go to Line</span>
+        <button class="modal-close" id="goto-close">✕</button>
+      </header>
+      <div class="goto-body">
+        <input id="goto-input" type="number" min="1" placeholder="Line number…">
+        <button id="goto-btn">Go</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Zen exit strip ───────────────────────────────────── -->
+  <div id="zen-exit" onclick="window.toggleZenMode && window.toggleZenMode()">⊡ Exit Zen Mode · Esc</div>
+
+  <!-- ── Main Layout ───────────────────────────────────────── -->
+  <div id="app">
+
+    <!-- Tab bar -->
+    <div id="tab-bar">
+      <div id="tab-bar-inner">
+        <div id="tabs"></div>
+        <button id="new-tab-btn" title="New File (Ctrl+N)">+</button>
+      </div>
+      <div id="tab-bar-actions">
+        <button id="settings-btn" title="Settings (Ctrl+,)">⚙</button>
+      </div>
+    </div>
+
+    <!-- Editor area -->
+    <div id="editor-area">
+
+      <!-- Home page -->
+      <div id="home-page">
+        <div id="home-content">
+          <div id="home-logo">
+            <span class="logo-letter">N</span>
+            <span class="logo-word">otium</span>
+          </div>
+          <p id="home-tagline">A clean, fast text editor</p>
+
+          <div id="home-grid">
+            <section class="home-section">
+              <h3>Start</h3>
+              <ul class="home-actions">
+                <li><button onclick="window._newFile()" class="home-action-btn"><span class="hicon">+</span> New File <kbd>⌘N</kbd></button></li>
+                <li><button onclick="window._openFileMenu()" class="home-action-btn"><span class="hicon">📂</span> Open File… <kbd>⌘O</kbd></button></li>
+                <li><button onclick="window._showSettings()" class="home-action-btn"><span class="hicon">⚙</span> Settings <kbd>⌘,</kbd></button></li>
+                <li><button onclick="window._loadThemeFile()" class="home-action-btn"><span class="hicon">🎨</span> Load Theme…</button></li>
+              </ul>
+            </section>
+
+            <section class="home-section">
+              <h3>Recent Files</h3>
+              <ul id="home-recent" class="home-recent-list">
+                <li class="home-recent-empty">No recent files</li>
+              </ul>
+            </section>
+          </div>
+
+          <div id="home-themes">
+            <h3>Themes</h3>
+            <div id="home-theme-swatches"></div>
+          </div>
+
+          <div id="home-shortcuts">
+            <h3>Keyboard Shortcuts</h3>
+            <div class="shortcut-grid">
+              <span>New File</span><kbd>⌘N</kbd>
+              <span>Open</span><kbd>⌘O</kbd>
+              <span>Save</span><kbd>⌘S</kbd>
+              <span>Save As</span><kbd>⌘⇧S</kbd>
+              <span>Close Tab</span><kbd>⌘W</kbd>
+              <span>Find</span><kbd>⌘F</kbd>
+              <span>Replace</span><kbd>⌘H</kbd>
+              <span>Go to Line</span><kbd>⌘L</kbd>
+              <span>Toggle Comment</span><kbd>⌘/</kbd>
+              <span>Word Wrap</span><kbd>⌥Z</kbd>
+              <span>Zen Mode</span><kbd>⌘⇧Z</kbd>
+              <span>Command Palette</span><kbd>⌘⇧P</kbd>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editor panes are inserted here dynamically -->
+    </div>
+
+    <!-- Find & Replace bar -->
+    <div id="find-bar" class="hidden">
+      <div class="find-row">
+        <div class="find-group">
+          <span class="find-icon">🔍</span>
+          <input id="find-input" type="text" placeholder="Find" autocomplete="off" spellcheck="false">
+          <button id="fc-case" class="fc-toggle" title="Match Case">Aa</button>
+          <button id="fc-word" class="fc-toggle" title="Match Whole Word">|a|</button>
+          <button id="fc-regex" class="fc-toggle" title="Use Regular Expression">.*</button>
+          <span id="find-count"></span>
+          <button id="find-prev" title="Previous (Shift+Enter)">↑</button>
+          <button id="find-next" title="Next (Enter)">↓</button>
+        </div>
+        <div class="find-group" id="replace-group" style="display:none">
+          <span class="find-icon">↔</span>
+          <input id="replace-input" type="text" placeholder="Replace" autocomplete="off" spellcheck="false">
+          <button id="replace-one">Replace</button>
+          <button id="replace-all">Replace All</button>
+        </div>
+        <button id="find-close" title="Close (Esc)">✕</button>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div id="status-bar">
+      <div id="status-left">
+        <span id="st-cursor" class="st-item" title="Go to Line (Ctrl+L)">Ln 1, Col 1</span>
+        <span class="st-sep">│</span>
+        <span id="st-sel" class="st-item hidden">0 selected</span>
+        <span id="st-sep-sel" class="st-sep hidden">│</span>
+        <span id="st-lang" class="st-item" title="Change language mode">Plain Text</span>
+        <span class="st-sep">│</span>
+        <span id="st-eol" class="st-item" title="Line endings">LF</span>
+        <span class="st-sep">│</span>
+        <span id="st-indent" class="st-item" title="Indentation">Spaces: 2</span>
+      </div>
+      <div id="status-right">
+        <span id="st-words" class="st-item hidden">0 words</span>
+        <span id="st-sep-words" class="st-sep hidden">│</span>
+        <span id="st-lines" class="st-item">1 line</span>
+        <span class="st-sep">│</span>
+        <span id="st-enc" class="st-item">UTF-8</span>
+      </div>
+    </div>
+
+  </div><!-- #app -->
+
+  <!-- CodeMirror 5 core -->
+  <script src="../node_modules/codemirror/lib/codemirror.js"></script>
+
+  <!-- Modes -->
+  <script src="../node_modules/codemirror/mode/javascript/javascript.js"></script>
+  <script src="../node_modules/codemirror/mode/python/python.js"></script>
+  <script src="../node_modules/codemirror/mode/xml/xml.js"></script>
+  <script src="../node_modules/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+  <script src="../node_modules/codemirror/mode/css/css.js"></script>
+  <script src="../node_modules/codemirror/mode/markdown/markdown.js"></script>
+  <script src="../node_modules/codemirror/mode/clike/clike.js"></script>
+  <script src="../node_modules/codemirror/mode/shell/shell.js"></script>
+  <script src="../node_modules/codemirror/mode/sql/sql.js"></script>
+  <script src="../node_modules/codemirror/mode/ruby/ruby.js"></script>
+  <script src="../node_modules/codemirror/mode/go/go.js"></script>
+  <script src="../node_modules/codemirror/mode/rust/rust.js"></script>
+  <script src="../node_modules/codemirror/mode/php/php.js"></script>
+  <script src="../node_modules/codemirror/mode/yaml/yaml.js"></script>
+  <script src="../node_modules/codemirror/mode/toml/toml.js"></script>
+  <script src="../node_modules/codemirror/mode/diff/diff.js"></script>
+  <script src="../node_modules/codemirror/mode/dockerfile/dockerfile.js"></script>
+
+  <!-- Addons: editing -->
+  <script src="../node_modules/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/closebrackets.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/trailingspace.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/continuelist.js"></script>
+
+  <!-- Addons: search -->
+  <script src="../node_modules/codemirror/addon/search/searchcursor.js"></script>
+  <script src="../node_modules/codemirror/addon/scroll/annotatescrollbar.js"></script>
+  <script src="../node_modules/codemirror/addon/search/matchesonscrollbar.js"></script>
+  <script src="../node_modules/codemirror/addon/search/match-highlighter.js"></script>
+
+  <!-- Addons: fold -->
+  <script src="../node_modules/codemirror/addon/fold/foldcode.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/foldgutter.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/brace-fold.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/indent-fold.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/markdown-fold.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/xml-fold.js"></script>
+
+  <!-- Addons: display & selection -->
+  <script src="../node_modules/codemirror/addon/selection/active-line.js"></script>
+  <script src="../node_modules/codemirror/addon/mode/overlay.js"></script>
+  <script src="../node_modules/codemirror/addon/mode/simple.js"></script>
+  <script src="../node_modules/codemirror/addon/display/rulers.js"></script>
+
+  <!-- Addons: comment -->
+  <script src="../node_modules/codemirror/addon/comment/comment.js"></script>
+  <script src="../node_modules/codemirror/addon/comment/continuecomment.js"></script>
+
+  <!-- Addons: hint -->
+  <script src="../node_modules/codemirror/addon/hint/show-hint.js"></script>
+  <script src="../node_modules/codemirror/addon/hint/javascript-hint.js"></script>
+
+  <!-- Addons: keymaps -->
+  <script src="../node_modules/codemirror/keymap/vim.js"></script>
+  <script src="../node_modules/codemirror/keymap/emacs.js"></script>
+  <script src="../node_modules/codemirror/keymap/sublime.js"></script>
+
+  <!-- App renderer -->
+  <script src="renderer.js"></script>
+</body>
+</html>

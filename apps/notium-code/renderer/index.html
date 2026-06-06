@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Notium Code</title>
+  <link rel="stylesheet" href="../node_modules/codemirror/lib/codemirror.css">
+  <link rel="stylesheet" href="../node_modules/codemirror/addon/fold/foldgutter.css">
+  <link rel="stylesheet" href="../node_modules/codemirror/addon/hint/show-hint.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Notifications -->
+  <div id="notifications"></div>
+
+  <!-- Zen exit strip -->
+  <div id="zen-exit" onclick="window.toggleZenMode && window.toggleZenMode()">⊡ Exit Zen Mode · Esc</div>
+
+  <!-- Command Palette -->
+  <div id="palette-overlay" class="overlay hidden">
+    <div id="palette">
+      <input id="palette-input" type="text" placeholder="Type a command or file…" autocomplete="off" spellcheck="false">
+      <ul id="palette-list"></ul>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-overlay" class="overlay hidden">
+    <div id="settings-modal">
+      <header class="modal-header"><span>Settings</span><button class="modal-close" id="settings-close">✕</button></header>
+      <div class="modal-body">
+        <nav id="settings-nav">
+          <button class="snav active" data-section="general">General</button>
+          <button class="snav" data-section="appearance">Appearance</button>
+          <button class="snav" data-section="editor">Editor</button>
+          <button class="snav" data-section="themes">Themes</button>
+          <div class="snav-divider"></div>
+          <button class="snav snav-experimental" data-section="experimental">⚗ Experimental</button>
+        </nav>
+        <div id="settings-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About -->
+  <div id="about-overlay" class="overlay hidden">
+    <div id="about-modal">
+      <header class="modal-header"><span>About Notium Code</span><button class="modal-close" id="about-close">✕</button></header>
+      <div class="about-body">
+        <div class="about-logo">NC</div>
+        <h2>Notium Code</h2>
+        <p class="about-version">Version 1.0.0</p>
+        <p class="about-desc">A programmer's editor built on Electron and CodeMirror 5.<br>Part of the Notium Suite.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Go to Line -->
+  <div id="goto-overlay" class="overlay hidden">
+    <div id="goto-modal">
+      <header class="modal-header"><span>Go to Line</span><button class="modal-close" id="goto-close">✕</button></header>
+      <div class="goto-body">
+        <input id="goto-input" type="number" min="1" placeholder="Line number…">
+        <button id="goto-btn">Go</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div id="app">
+
+    <!-- Tab bar -->
+    <div id="tab-bar">
+      <div id="tab-bar-inner">
+        <div id="tabs"></div>
+        <button id="new-tab-btn" title="New File (Ctrl+N)">+</button>
+      </div>
+      <div id="tab-bar-actions">
+        <button id="sidebar-btn" title="Toggle Sidebar (Ctrl+B)">☰</button>
+        <button id="terminal-btn" title="Toggle Terminal (Ctrl+`)">⌨</button>
+        <button id="settings-btn" title="Settings (Ctrl+,)">⚙</button>
+      </div>
+    </div>
+
+    <!-- Body: sidebar + editor stack -->
+    <div id="body">
+
+      <!-- Sidebar -->
+      <div id="sidebar">
+        <div id="sidebar-header">
+          <span id="sidebar-title">EXPLORER</span>
+          <button id="open-folder-btn" title="Open Folder">📁</button>
+        </div>
+        <div id="file-tree">
+          <div id="file-tree-empty">
+            <p>No folder open</p>
+            <button onclick="window._openFolder()">Open Folder…</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resize handle -->
+      <div id="sidebar-resize"></div>
+
+      <!-- Editor + terminal stack -->
+      <div id="editor-stack">
+
+        <!-- Breadcrumb bar -->
+        <div id="breadcrumb-bar"><span class="bc-empty">No file open</span></div>
+
+        <!-- Editor area -->
+        <div id="editor-area">
+          <!-- Home page -->
+          <div id="home-page">
+            <div id="home-content">
+              <div id="home-logo"><span class="logo-n">N</span><span class="logo-c">C</span></div>
+              <p id="home-tagline">Notium Code — built for developers</p>
+              <div id="home-grid">
+                <section class="home-section">
+                  <h3>Start</h3>
+                  <ul class="home-actions">
+                    <li><button onclick="window._newFile()"      class="home-action-btn"><span class="hicon">+</span>New File <kbd>⌘N</kbd></button></li>
+                    <li><button onclick="window._openFileMenu()" class="home-action-btn"><span class="hicon">📄</span>Open File… <kbd>⌘O</kbd></button></li>
+                    <li><button onclick="window._openFolder()"   class="home-action-btn"><span class="hicon">📁</span>Open Folder… <kbd>⌘⇧O</kbd></button></li>
+                    <li><button onclick="window._showSettings()" class="home-action-btn"><span class="hicon">⚙</span>Settings <kbd>⌘,</kbd></button></li>
+                  </ul>
+                </section>
+                <section class="home-section">
+                  <h3>Recent Files</h3>
+                  <ul id="home-recent"><li class="home-recent-empty">No recent files</li></ul>
+                </section>
+              </div>
+              <div id="home-themes">
+                <h3>Themes</h3>
+                <div id="home-theme-swatches"></div>
+              </div>
+            </div>
+          </div>
+          <!-- Editor panes injected here -->
+        </div>
+
+        <!-- Find bar -->
+        <div id="find-bar" class="hidden">
+          <div class="find-row">
+            <div class="find-group">
+              <span class="find-icon">🔍</span>
+              <input id="find-input" type="text" placeholder="Find" autocomplete="off" spellcheck="false">
+              <button id="fc-case" class="fc-toggle" title="Match Case">Aa</button>
+              <button id="fc-word" class="fc-toggle" title="Whole Word">|a|</button>
+              <button id="fc-regex" class="fc-toggle" title="Regex">.*</button>
+              <span id="find-count"></span>
+              <button id="find-prev">↑</button>
+              <button id="find-next">↓</button>
+            </div>
+            <div class="find-group" id="replace-group" style="display:none">
+              <span class="find-icon">↔</span>
+              <input id="replace-input" type="text" placeholder="Replace" autocomplete="off" spellcheck="false">
+              <button id="replace-one">Replace</button>
+              <button id="replace-all">Replace All</button>
+            </div>
+            <button id="find-close">✕</button>
+          </div>
+        </div>
+
+        <!-- Terminal panel -->
+        <div id="terminal-panel" class="hidden">
+          <div id="terminal-header">
+            <span id="terminal-title">TERMINAL</span>
+            <div id="terminal-actions">
+              <button id="terminal-clear" title="Clear">⊘</button>
+              <button id="terminal-kill"  title="Kill">✕</button>
+            </div>
+          </div>
+          <div id="terminal-resize-handle"></div>
+          <div id="terminal-output"></div>
+          <div id="terminal-input-row">
+            <span id="terminal-prompt">$</span>
+            <input id="terminal-input" type="text" autocomplete="off" spellcheck="false" placeholder="Enter command…">
+          </div>
+        </div>
+
+      </div><!-- #editor-stack -->
+    </div><!-- #body -->
+
+    <!-- Status bar -->
+    <div id="status-bar">
+      <div id="status-left">
+        <span id="st-branch" class="st-item hidden">⎇ main</span>
+        <span id="st-sep-branch" class="st-sep hidden">│</span>
+        <span id="st-cursor" class="st-item" title="Go to Line">Ln 1, Col 1</span>
+        <span class="st-sep">│</span>
+        <span id="st-sel" class="st-item hidden"></span>
+        <span id="st-sep-sel" class="st-sep hidden">│</span>
+        <span id="st-lang" class="st-item" title="Change language">Plain Text</span>
+        <span class="st-sep">│</span>
+        <span id="st-eol" class="st-item">LF</span>
+        <span class="st-sep">│</span>
+        <span id="st-indent" class="st-item">Spaces: 2</span>
+      </div>
+      <div id="status-right">
+        <span id="st-words" class="st-item hidden"></span>
+        <span id="st-sep-words" class="st-sep hidden">│</span>
+        <span id="st-lines" class="st-item">1 line</span>
+        <span class="st-sep">│</span>
+        <span id="st-enc" class="st-item">UTF-8</span>
+      </div>
+    </div>
+
+  </div><!-- #app -->
+
+  <!-- Language popup -->
+  <div id="lang-popup"></div>
+
+  <!-- CodeMirror -->
+  <script src="../node_modules/codemirror/lib/codemirror.js"></script>
+  <script src="../node_modules/codemirror/mode/javascript/javascript.js"></script>
+  <script src="../node_modules/codemirror/mode/python/python.js"></script>
+  <script src="../node_modules/codemirror/mode/xml/xml.js"></script>
+  <script src="../node_modules/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+  <script src="../node_modules/codemirror/mode/css/css.js"></script>
+  <script src="../node_modules/codemirror/mode/markdown/markdown.js"></script>
+  <script src="../node_modules/codemirror/mode/clike/clike.js"></script>
+  <script src="../node_modules/codemirror/mode/shell/shell.js"></script>
+  <script src="../node_modules/codemirror/mode/sql/sql.js"></script>
+  <script src="../node_modules/codemirror/mode/ruby/ruby.js"></script>
+  <script src="../node_modules/codemirror/mode/go/go.js"></script>
+  <script src="../node_modules/codemirror/mode/rust/rust.js"></script>
+  <script src="../node_modules/codemirror/mode/php/php.js"></script>
+  <script src="../node_modules/codemirror/mode/yaml/yaml.js"></script>
+  <script src="../node_modules/codemirror/mode/dockerfile/dockerfile.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/closebrackets.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/trailingspace.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/continuelist.js"></script>
+  <script src="../node_modules/codemirror/addon/search/searchcursor.js"></script>
+  <script src="../node_modules/codemirror/addon/scroll/annotatescrollbar.js"></script>
+  <script src="../node_modules/codemirror/addon/search/matchesonscrollbar.js"></script>
+  <script src="../node_modules/codemirror/addon/search/match-highlighter.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/foldcode.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/foldgutter.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/brace-fold.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/indent-fold.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/markdown-fold.js"></script>
+  <script src="../node_modules/codemirror/addon/fold/xml-fold.js"></script>
+  <script src="../node_modules/codemirror/addon/selection/active-line.js"></script>
+  <script src="../node_modules/codemirror/addon/comment/comment.js"></script>
+  <script src="../node_modules/codemirror/addon/hint/show-hint.js"></script>
+  <script src="../node_modules/codemirror/addon/hint/javascript-hint.js"></script>
+  <script src="../node_modules/codemirror/addon/display/rulers.js"></script>
+  <script src="../node_modules/codemirror/keymap/vim.js"></script>
+  <script src="../node_modules/codemirror/keymap/sublime.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

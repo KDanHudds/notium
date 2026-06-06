@@ -1,0 +1,25 @@
+{
+  "name": "notium",
+  "version": "1.0.0",
+  "description": "Notium — a clean, fast text editor",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "dependencies": {
+    "codemirror": "^5.65.16"
+  },
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.notium.editor",
+    "productName": "Notium",
+    "files": ["main.js","preload.js","renderer/**/*","node_modules/**/*","example-themes/**/*"],
+    "mac": { "category": "public.app-category.productivity", "icon": "assets/icon.icns" },
+    "win": { "target": "nsis", "icon": "assets/icon.ico" },
+    "dmg": { "title": "Notium" }
+  }
+}

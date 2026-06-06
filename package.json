@@ -1,0 +1,13 @@
+{
+  "name": "notium-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Notium Suite — Notium and Notium Code",
+  "scripts": {
+    "notium":           "cd apps/notium      && npm install && npm start",
+    "notium-code":      "cd apps/notium-code && npm install && npm start",
+    "build:notium":     "cd apps/notium      && npm run build",
+    "build:notium-code":"cd apps/notium-code && npm run build",
+    "build":            "npm run build:notium && npm run build:notium-code"
+  }
+}
