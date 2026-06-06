@@ -1,0 +1,140 @@
+name: Build Notium Suite
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+
+  # ── macOS builds ─────────────────────────────────────────────────────────────
+  build-mac:
+    name: macOS — ${{ matrix.app.name }}
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - name: notium
+            productName: Notium
+          - name: notium-code
+            productName: Notium Code
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+        working-directory: apps/${{ matrix.app.name }}
+
+      - name: Build macOS (arm64 + x64)
+        run: npx electron-builder --mac --arm64 --x64
+        working-directory: apps/${{ matrix.app.name }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Upload macOS DMGs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app.name }}-mac
+          path: apps/${{ matrix.app.name }}/dist/*.dmg
+          if-no-files-found: error
+
+  # ── Windows builds ────────────────────────────────────────────────────────────
+  build-windows:
+    name: Windows — ${{ matrix.app.name }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - name: notium
+            productName: Notium
+          - name: notium-code
+            productName: Notium Code
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+        working-directory: apps/${{ matrix.app.name }}
+
+      - name: Build Windows x64
+        run: npx electron-builder --win --x64
+        working-directory: apps/${{ matrix.app.name }}
+
+      - name: Build Windows ia32
+        run: npx electron-builder --win --ia32
+        working-directory: apps/${{ matrix.app.name }}
+
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app.name }}-windows
+          path: apps/${{ matrix.app.name }}/dist/*.exe
+          if-no-files-found: error
+
+  # ── Publish release ───────────────────────────────────────────────────────────
+  release:
+    name: Publish GitHub Release
+    needs: [build-mac, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets/
+
+      - name: List release assets
+        run: find release-assets -type f | sort
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Notium Suite ${{ github.ref_name }}"
+          body: |
+            ## Notium Suite ${{ github.ref_name }}
+
+            **Made by [@kdanhudds](https://github.com/kdanhudds)**
+
+            ---
+
+            ### Notium — Clean Text Editor
+            Fast, minimal text editor for everyday use.
+            Tabs · Syntax highlighting · Find & replace · Themes · Session restore
+
+            ### Notium Code — Programmer's Editor
+            Everything in Notium, plus file tree sidebar, git gutter, integrated terminal, breadcrumbs, and column rulers.
+
+            ---
+
+            ### Downloads
+
+            | App | Platform | Architecture | File |
+            |-----|----------|-------------|------|
+            | Notium | macOS | Apple Silicon | `Notium-*-arm64.dmg` |
+            | Notium | macOS | Intel | `Notium-*.dmg` |
+            | Notium | Windows | 64-bit | `Notium-Setup-*-x64.exe` |
+            | Notium | Windows | 32-bit | `Notium-Setup-*-ia32.exe` |
+            | Notium Code | macOS | Apple Silicon | `Notium Code-*-arm64.dmg` |
+            | Notium Code | macOS | Intel | `Notium Code-*.dmg` |
+            | Notium Code | Windows | 64-bit | `Notium Code-Setup-*-x64.exe` |
+            | Notium Code | Windows | 32-bit | `Notium Code-Setup-*-ia32.exe` |
+
+            > **Mac**: Open the `.dmg` and drag to Applications.
+            > **Windows**: Run the `.exe` — choose per-user or system install.
+          files: release-assets/**/*
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -34,7 +34,8 @@
         {
           "target": "nsis",
           "arch": [
-            "x64"
+            "x64",
+            "ia32"
           ]
         }
       ]
@@ -63,7 +64,14 @@
       "node_modules/**/*",
       "!node_modules/*/{CHANGELOG.md,README.md,readme.md,test,__tests__,tests,coverage}"
     ],
-    "electronVersion": "29.4.6"
+    "electronVersion": "29.4.6",
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   },
   "author": {
     "name": "@kdanhudds"

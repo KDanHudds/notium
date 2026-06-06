@@ -41,7 +41,8 @@
         {
           "target": "nsis",
           "arch": [
-            "x64"
+            "x64",
+            "ia32"
           ]
         }
       ]
@@ -62,7 +63,14 @@
         }
       ]
     },
-    "electronVersion": "29.4.6"
+    "electronVersion": "29.4.6",
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   },
   "author": {
     "name": "@kdanhudds"
