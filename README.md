@@ -92,3 +92,7 @@ notium-suite/
 ├── package.json         # Root workspace
 └── README.md
 ```
+
+## Author
+
+Made by [@kdanhudds](https://github.com/kdanhudds)

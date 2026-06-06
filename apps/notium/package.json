@@ -1,7 +1,7 @@
 {
   "name": "notium",
   "version": "1.0.0",
-  "description": "Notium — a clean, fast text editor",
+  "description": "Notium \u2014 a clean, fast text editor",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -11,15 +11,61 @@
     "codemirror": "^5.65.16"
   },
   "devDependencies": {
-    "electron": "^29.0.0",
+    "electron": "29.4.6",
     "electron-builder": "^24.9.1"
   },
   "build": {
     "appId": "com.notium.editor",
     "productName": "Notium",
-    "files": ["main.js","preload.js","renderer/**/*","node_modules/**/*","example-themes/**/*"],
-    "mac": { "category": "public.app-category.productivity", "icon": "assets/icon.icns" },
-    "win": { "target": "nsis", "icon": "assets/icon.ico" },
-    "dmg": { "title": "Notium" }
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Notium",
+      "contents": [
+        {
+          "x": 410,
+          "y": 150,
+          "type": "link",
+          "path": "/Applications"
+        },
+        {
+          "x": 130,
+          "y": 150,
+          "type": "file"
+        }
+      ]
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "example-themes/**/*",
+      "node_modules/**/*",
+      "!node_modules/*/{CHANGELOG.md,README.md,readme.md,test,__tests__,tests,coverage}"
+    ],
+    "electronVersion": "29.4.6"
+  },
+  "author": {
+    "name": "@kdanhudds"
   }
 }

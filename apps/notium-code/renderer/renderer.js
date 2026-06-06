@@ -3,32 +3,32 @@
 // ── Built-in Themes ────────────────────────────────────────────────────────────
 const THEMES = {
   'dark-plus': {
-    name:'Dark+',author:'Notium Code',type:'dark',
+    name:'Dark+',author:'@kdanhudds',type:'dark',
     editor:{bg:'#1e1e1e',fg:'#d4d4d4',cursor:'#d4d4d4',sel:'#264f78',lineHL:'#2a2d2e',gutter:'#1e1e1e',gutterFg:'#858585',keyword:'#569cd6',op:'#d4d4d4',variable:'#9cdcfe',variable2:'#9cdcfe',fn:'#dcdcaa',string:'#ce9178',string2:'#ce9178',number:'#b5cea8',comment:'#6a9955',meta:'#569cd6',tag:'#569cd6',attr:'#9cdcfe',builtin:'#4ec9b0',prop:'#9cdcfe',type:'#4ec9b0',bracket:'#d4d4d4',error:'#f44747',def:'#dcdcaa'},
     ui:{bg:'#1e1e1e',bg2:'#252526',bg3:'#2d2d2d',bg4:'#333333',tabBar:'#2d2d2d',tabActive:'#1e1e1e',tabHover:'#2a2d2e',tabText:'#969696',tabActiveText:'#ffffff',border:'#474747',statusBg:'#007acc',statusText:'#ffffff',findBg:'#252526',accent:'#007acc',btn:'#0e639c',btnHover:'#1177bb',btnText:'#ffffff',inputBg:'#3c3c3c',inputText:'#d4d4d4',inputBorder:'#5a5a5a',scroll:'#424242',text:'#d4d4d4',textMuted:'#969696',experimental:'#b5890a'}
   },
   'monokai': {
-    name:'Monokai',author:'Notium Code',type:'dark',
+    name:'Monokai',author:'@kdanhudds',type:'dark',
     editor:{bg:'#272822',fg:'#f8f8f2',cursor:'#f8f8f0',sel:'#49483e',lineHL:'#3e3d32',gutter:'#272822',gutterFg:'#75715e',keyword:'#f92672',op:'#f92672',variable:'#f8f8f2',variable2:'#fd971f',fn:'#a6e22e',string:'#e6db74',string2:'#e6db74',number:'#ae81ff',comment:'#75715e',meta:'#f92672',tag:'#f92672',attr:'#a6e22e',builtin:'#66d9ef',prop:'#a6e22e',type:'#66d9ef',bracket:'#f8f8f2',error:'#f92672',def:'#a6e22e'},
     ui:{bg:'#272822',bg2:'#1e1f1c',bg3:'#31322c',bg4:'#3e3d32',tabBar:'#1e1f1c',tabActive:'#272822',tabHover:'#31322c',tabText:'#75715e',tabActiveText:'#f8f8f2',border:'#3e3d32',statusBg:'#75715e',statusText:'#f8f8f2',findBg:'#1e1f1c',accent:'#a6e22e',btn:'#a6e22e',btnHover:'#b8f038',btnText:'#272822',inputBg:'#31322c',inputText:'#f8f8f2',inputBorder:'#49483e',scroll:'#49483e',text:'#f8f8f2',textMuted:'#75715e',experimental:'#fd971f'}
   },
   'dracula': {
-    name:'Dracula',author:'Notium Code',type:'dark',
+    name:'Dracula',author:'@kdanhudds',type:'dark',
     editor:{bg:'#282a36',fg:'#f8f8f2',cursor:'#f8f8f2',sel:'#44475a',lineHL:'#44475a',gutter:'#282a36',gutterFg:'#6272a4',keyword:'#ff79c6',op:'#ff79c6',variable:'#f8f8f2',variable2:'#8be9fd',fn:'#50fa7b',string:'#f1fa8c',string2:'#f1fa8c',number:'#bd93f9',comment:'#6272a4',meta:'#ff79c6',tag:'#ff79c6',attr:'#50fa7b',builtin:'#8be9fd',prop:'#66d9ef',type:'#8be9fd',bracket:'#f8f8f2',error:'#ff5555',def:'#50fa7b'},
     ui:{bg:'#282a36',bg2:'#21222c',bg3:'#343746',bg4:'#44475a',tabBar:'#21222c',tabActive:'#282a36',tabHover:'#343746',tabText:'#6272a4',tabActiveText:'#f8f8f2',border:'#44475a',statusBg:'#6272a4',statusText:'#f8f8f2',findBg:'#21222c',accent:'#bd93f9',btn:'#6272a4',btnHover:'#7283b5',btnText:'#f8f8f2',inputBg:'#343746',inputText:'#f8f8f2',inputBorder:'#44475a',scroll:'#44475a',text:'#f8f8f2',textMuted:'#6272a4',experimental:'#ffb86c'}
   },
   'nord': {
-    name:'Nord',author:'Notium Code',type:'dark',
+    name:'Nord',author:'@kdanhudds',type:'dark',
     editor:{bg:'#2e3440',fg:'#d8dee9',cursor:'#d8dee9',sel:'#434c5e',lineHL:'#3b4252',gutter:'#2e3440',gutterFg:'#4c566a',keyword:'#81a1c1',op:'#81a1c1',variable:'#d8dee9',variable2:'#88c0d0',fn:'#88c0d0',string:'#a3be8c',string2:'#a3be8c',number:'#b48ead',comment:'#4c566a',meta:'#81a1c1',tag:'#81a1c1',attr:'#8fbcbb',builtin:'#8fbcbb',prop:'#88c0d0',type:'#8fbcbb',bracket:'#eceff4',error:'#bf616a',def:'#88c0d0'},
     ui:{bg:'#2e3440',bg2:'#272c36',bg3:'#3b4252',bg4:'#434c5e',tabBar:'#272c36',tabActive:'#2e3440',tabHover:'#3b4252',tabText:'#616e88',tabActiveText:'#eceff4',border:'#434c5e',statusBg:'#4c566a',statusText:'#eceff4',findBg:'#272c36',accent:'#88c0d0',btn:'#4c566a',btnHover:'#5e6779',btnText:'#eceff4',inputBg:'#3b4252',inputText:'#d8dee9',inputBorder:'#434c5e',scroll:'#434c5e',text:'#d8dee9',textMuted:'#616e88',experimental:'#ebcb8b'}
   },
   'github-dark': {
-    name:'GitHub Dark',author:'Notium Code',type:'dark',
+    name:'GitHub Dark',author:'@kdanhudds',type:'dark',
     editor:{bg:'#0d1117',fg:'#e6edf3',cursor:'#e6edf3',sel:'#264f78',lineHL:'#161b22',gutter:'#0d1117',gutterFg:'#484f58',keyword:'#ff7b72',op:'#79c0ff',variable:'#e6edf3',variable2:'#79c0ff',fn:'#d2a8ff',string:'#a5d6ff',string2:'#a5d6ff',number:'#79c0ff',comment:'#8b949e',meta:'#ff7b72',tag:'#7ee787',attr:'#79c0ff',builtin:'#ffa657',prop:'#79c0ff',type:'#ffa657',bracket:'#e6edf3',error:'#f85149',def:'#d2a8ff'},
     ui:{bg:'#0d1117',bg2:'#161b22',bg3:'#21262d',bg4:'#30363d',tabBar:'#161b22',tabActive:'#0d1117',tabHover:'#21262d',tabText:'#8b949e',tabActiveText:'#e6edf3',border:'#30363d',statusBg:'#21262d',statusText:'#e6edf3',findBg:'#161b22',accent:'#388bfd',btn:'#238636',btnHover:'#2ea043',btnText:'#ffffff',inputBg:'#21262d',inputText:'#e6edf3',inputBorder:'#30363d',scroll:'#30363d',text:'#e6edf3',textMuted:'#8b949e',experimental:'#d29922'}
   },
   'solarized-dark': {
-    name:'Solarized Dark',author:'Notium Code',type:'dark',
+    name:'Solarized Dark',author:'@kdanhudds',type:'dark',
     editor:{bg:'#002b36',fg:'#839496',cursor:'#839496',sel:'#073642',lineHL:'#073642',gutter:'#002b36',gutterFg:'#586e75',keyword:'#859900',op:'#657b83',variable:'#839496',variable2:'#268bd2',fn:'#268bd2',string:'#2aa198',string2:'#2aa198',number:'#d33682',comment:'#586e75',meta:'#859900',tag:'#268bd2',attr:'#93a1a1',builtin:'#b58900',prop:'#268bd2',type:'#b58900',bracket:'#93a1a1',error:'#dc322f',def:'#268bd2'},
     ui:{bg:'#002b36',bg2:'#073642',bg3:'#0e4454',bg4:'#073642',tabBar:'#001f27',tabActive:'#002b36',tabHover:'#073642',tabText:'#586e75',tabActiveText:'#93a1a1',border:'#073642',statusBg:'#073642',statusText:'#93a1a1',findBg:'#073642',accent:'#268bd2',btn:'#268bd2',btnHover:'#4da3e8',btnText:'#fdf6e3',inputBg:'#073642',inputText:'#839496',inputBorder:'#0e4454',scroll:'#073642',text:'#839496',textMuted:'#586e75',experimental:'#b58900'}
   }
